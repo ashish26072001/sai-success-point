@@ -1,7 +1,7 @@
-const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:7000/api").replace(
-  /\/$/,
+const API_BASE = `${(import.meta.env.VITE_API_URL || "http://localhost:7000").replace(
+  /\/+$/,
   ""
-);
+)}/api`;
 
 export const PDF_UPLOAD_ADMIN_EMAIL = (
   import.meta.env.VITE_PDF_UPLOAD_ADMIN_EMAIL || "ashuboura016@gmail.com"
