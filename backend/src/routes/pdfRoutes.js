@@ -7,14 +7,14 @@ import {
   uploadPdf,
 } from "../controllers/pdfController.js";
 import { authenticateRequest, requirePdfUploader } from "../middleware/auth.js";
-import { receivePdf } from "../middleware/pdfUpload.js";
+import { receiveResourceFile } from "../middleware/resourceUpload.js";
 
 const router = Router();
 
 router.get("/", authenticateRequest, listPdfs);
 router.get("/:id", authenticateRequest, getPdf);
-router.post("/", authenticateRequest, requirePdfUploader, receivePdf, uploadPdf);
-router.patch("/:id", authenticateRequest, requirePdfUploader, receivePdf, updatePdfDetails);
+router.post("/", authenticateRequest, requirePdfUploader, receiveResourceFile, uploadPdf);
+router.patch("/:id", authenticateRequest, requirePdfUploader, receiveResourceFile, updatePdfDetails);
 router.delete("/:id", authenticateRequest, requirePdfUploader, removePdf);
 
 export default router;

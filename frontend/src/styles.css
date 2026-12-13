@@ -452,6 +452,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .reader-header > div { display: flex; min-width: 0; align-items: center; gap: 9px; color: #52745c; }
 .reader-header strong { overflow: hidden; color: #33463a; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .pdf-frame { width: 100%; flex: 1; border: 0; background: #dfe3dd; }
+video.pdf-frame { min-height: 0; object-fit: contain; }
 .reader-loading { display: grid; flex: 1; place-items: center; color: #74827a; font-size: 12px; }
 
 @media (max-width: 1000px) {

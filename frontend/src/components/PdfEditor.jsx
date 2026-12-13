@@ -11,11 +11,13 @@ export default function PdfEditor({ pdf, onClose, onSave, busy }) {
   const [title, setTitle] = useState(pdf?.title || "");
   const [description, setDescription] = useState(pdf?.description || "");
   const [className, setClassName] = useState(getClassValue(pdf?.className));
+  const [mediaType, setMediaType] = useState(pdf?.mediaType || "pdf");
   const [file, setFile] = useState(null);
+  const requiresFile = !pdf || mediaType !== (pdf.mediaType || "pdf");
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    onSave({ title, description, className, file });
+    onSave({ title, description, className, mediaType, file });
   };
 
   return (
@@ -24,11 +26,24 @@ export default function PdfEditor({ pdf, onClose, onSave, busy }) {
         <div className="modal-heading">
           <div>
             <span className="eyebrow">{pdf ? "RESOURCE DETAILS" : "SHARE A RESOURCE"}</span>
-            <h2 id="editor-heading">{pdf ? "Edit PDF" : "Upload a PDF"}</h2>
+            <h2 id="editor-heading">{pdf ? "Edit resource" : "Upload a resource"}</h2>
           </div>
           <button className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={20} /></button>
         </div>
         <form className="editor-form" onSubmit={handleSubmit}>
+          <label className="field">
+            <span>Resource type</span>
+            <select
+              value={mediaType}
+              onChange={(event) => {
+                setMediaType(event.target.value);
+                setFile(null);
+              }}
+            >
+              <option value="pdf">PDF document</option>
+              <option value="video">Video (MP4 or WebM)</option>
+            </select>
+          </label>
           <label className="field">
             <span>Resource title</span>
             <input
@@ -61,18 +76,34 @@ export default function PdfEditor({ pdf, onClose, onSave, busy }) {
           </label>
           <label className="file-drop">
             <input
+              key={mediaType}
               type="file"
-              accept=".pdf,application/pdf"
+              accept={mediaType === "pdf" ? ".pdf,application/pdf" : ".mp4,.webm,video/mp4,video/webm"}
               onChange={(event) => setFile(event.target.files?.[0] || null)}
-              required={!pdf}
+              required={requiresFile}
             />
             <span className="file-drop-icon"><FileUp size={21} /></span>
             <span className="file-drop-copy">
-              <strong>{file?.name || (pdf ? "Replace the PDF (optional)" : "Choose a PDF to upload")}</strong>
-              <small>{file ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : "PDF only · Up to 20 MB"}</small>
+              <strong>
+                {file?.name ||
+                  (pdf && !requiresFile
+                    ? "Replace the file (optional)"
+                    : `Choose a ${mediaType === "video" ? "video" : "PDF"} to upload`)}
+              </strong>
+              <small>
+                {file
+                  ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+                  : mediaType === "pdf"
+                    ? "PDF only · Up to 50 MB"
+                    : "MP4 or WebM video · Up to 50 MB"}
+              </small>
             </span>
           </label>
-          {pdf && <p className="current-file">Current file: {pdf.fileName}</p>}
+          {pdf && (
+            <p className="current-file">
+              Current {pdf.mediaType === "video" ? "video" : "PDF"}: {pdf.fileName}
+            </p>
+          )}
           <div className="modal-actions">
             <button type="button" className="button button-outline" onClick={onClose}>Cancel</button>
             <button type="submit" className="button button-primary" disabled={busy}>
