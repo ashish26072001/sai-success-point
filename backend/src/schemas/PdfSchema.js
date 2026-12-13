@@ -25,6 +25,11 @@ const pdfSchema = new mongoose.Schema(
       maxlength: 100,
       index: true,
     },
+    mediaType: {
+      type: String,
+      enum: ["pdf", "video"],
+      default: "pdf",
+    },
     storagePath: {
       type: String,
       required: true,

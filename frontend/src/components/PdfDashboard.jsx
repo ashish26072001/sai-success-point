@@ -10,10 +10,12 @@ import {
   Info,
   LogOut,
   Pencil,
+  Play,
   Plus,
   Search,
   ShieldCheck,
   Trash2,
+  Video,
   X,
 } from "lucide-react";
 import { apiRequest } from "../api.js";
@@ -74,13 +76,16 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
     });
   }, [pdfs, search, classFilter]);
 
-  const savePdf = async ({ title, description, className, file }) => {
+  const savePdf = async ({ title, description, className, mediaType, file }) => {
     setBusy(true);
     const body = new FormData();
     body.append("title", title);
     body.append("description", description);
     body.append("className", className);
-    if (file) body.append("file", file);
+    if (file) {
+      body.append("mediaType", mediaType);
+      body.append("file", file);
+    }
 
     try {
       if (editorPdf) {
@@ -88,7 +93,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
         setNotice({ type: "success", text: "Your changes have been saved." });
       } else {
         await apiRequest("/pdfs", { token, method: "POST", body });
-        setNotice({ type: "success", text: "Your PDF is ready for students." });
+        setNotice({ type: "success", text: "Your resource is ready for students." });
       }
       setEditorPdf(undefined);
       await loadPdfs();
@@ -100,7 +105,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
   };
 
   const removePdf = async (pdf) => {
-    if (!window.confirm(`Delete “${pdf.title}”? This will remove the PDF for students too.`)) return;
+    if (!window.confirm(`Delete “${pdf.title}”? This will remove the resource for students too.`)) return;
 
     try {
       await apiRequest(`/pdfs/${pdf.id}`, { token, method: "DELETE" });
@@ -111,7 +116,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
     }
   };
 
-  const readPdf = async (pdf) => {
+  const readResource = async (pdf) => {
     setReader({ pdf, loading: true });
     try {
       const result = await apiRequest(`/pdfs/${pdf.id}`, { token });
@@ -122,11 +127,11 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
     }
   };
 
-  const downloadPdf = async (pdf) => {
+  const downloadResource = async (pdf) => {
     try {
       const result = await apiRequest(`/pdfs/${pdf.id}`, { token });
       const response = await fetch(result.pdf.downloadUrl);
-      if (!response.ok) throw new Error("Could not download this PDF. Please try again.");
+      if (!response.ok) throw new Error("Could not download this resource. Please try again.");
       const blobUrl = URL.createObjectURL(await response.blob());
       const anchor = document.createElement("a");
       anchor.href = blobUrl;
@@ -164,7 +169,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
             <p>
               {isAdmin
                 ? "Share thoughtful resources with students, one concept at a time."
-                : `Explore notes and practice PDFs for ${displayClass(user.className)}.`}
+                : `Explore notes and videos for ${displayClass(user.className)}.`}
             </p>
           </div>
           <div className="welcome-sticker"><GraduationCap size={22} /><span>Learn at<br /><strong>your pace</strong></span></div>
@@ -173,7 +178,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
         {isAdmin && (
           <div className="dashboard-notice" role="note">
             <Info size={17} />
-            <span>The current PDF list API returns resources for this account’s class only. Listing other classes requires a backend API change.</span>
+            <span>The current resource list API returns items for this account’s class only. Listing other classes requires a backend API change.</span>
           </div>
         )}
 
@@ -189,11 +194,11 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
           <div className="library-heading">
             <div>
               <div className="eyebrow">{isAdmin ? "YOUR RESOURCES" : "PICK UP A NEW IDEA"}</div>
-              <h2>{isAdmin ? "PDF library" : "Made for your class."}</h2>
+              <h2>{isAdmin ? "Resource library" : "Made for your class."}</h2>
             </div>
             {isAdmin && (
               <button className="button button-primary" onClick={() => setEditorPdf(null)}>
-                <Plus size={18} /> Upload a PDF
+                <Plus size={18} /> Upload resource
               </button>
             )}
           </div>
@@ -204,8 +209,8 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search notes and topics"
-                aria-label="Search PDFs"
+                placeholder="Search notes, videos, and topics"
+                aria-label="Search learning resources"
               />
             </div>
             {isAdmin && availableClasses.length > 1 && (
@@ -233,23 +238,29 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
               {visiblePdfs.map((pdf, index) => (
                 <article className="pdf-card" key={pdf.id}>
                   <div className={`pdf-card-art pdf-card-art-${index % 3}`}>
-                    <span className="pdf-file-icon"><FileText size={23} /></span>
+                    <span className="pdf-file-icon">
+                      {pdf.mediaType === "video" ? <Video size={23} /> : <FileText size={23} />}
+                    </span>
                     <span className="pdf-class-chip">{displayClass(pdf.className)}</span>
                     <span className="pdf-art-doodle">{index % 2 === 0 ? "÷" : "π"}</span>
                   </div>
                   <div className="pdf-card-body">
-                    <div className="pdf-card-kicker"><BookOpen size={14} /> MATHEMATICS</div>
+                    <div className="pdf-card-kicker">
+                      {pdf.mediaType === "video" ? <Video size={14} /> : <BookOpen size={14} />}
+                      {pdf.mediaType === "video" ? "VIDEO LESSON" : "MATHEMATICS NOTES"}
+                    </div>
                     <h3>{pdf.title}</h3>
                     <p className="pdf-description">{pdf.description}</p>
                     <div className="pdf-card-meta">
-                      <span>PDF · {formatSize(pdf.fileSize)}</span>
+                      <span>{pdf.mediaType === "video" ? "VIDEO" : "PDF"} · {formatSize(pdf.fileSize)}</span>
                       <span>{new Date(pdf.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
                     </div>
                     <div className="pdf-card-actions">
-                      <button className="button button-primary button-read" onClick={() => readPdf(pdf)}>
-                        <BookOpen size={16} /> Read
+                      <button className="button button-primary button-read" onClick={() => readResource(pdf)}>
+                        {pdf.mediaType === "video" ? <Play size={16} /> : <BookOpen size={16} />}
+                        {pdf.mediaType === "video" ? "Watch" : "Read"}
                       </button>
-                      <button className="button button-outline button-download" onClick={() => downloadPdf(pdf)} title="Download PDF">
+                      <button className="button button-outline button-download" onClick={() => downloadResource(pdf)} title="Download resource">
                         <Download size={16} /><span>Download</span>
                       </button>
                       {isAdmin && (
@@ -271,9 +282,9 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
             <div className="empty-library">
               <div className="empty-library-icon"><ArrowDownToLine size={24} /></div>
               <h3>{search ? "No matching resources" : "Your class library is ready to grow."}</h3>
-              <p>{search ? "Try another topic or clear your search." : isAdmin ? "Upload a PDF to share the first resource with your students." : "New class notes and practice resources will appear here."}</p>
+              <p>{search ? "Try another topic or clear your search." : isAdmin ? "Upload a PDF or video to share the first resource with your students." : "New class notes, practice PDFs, and videos will appear here."}</p>
               {isAdmin && !search && (
-                <button className="button button-primary" onClick={() => setEditorPdf(null)}><Plus size={17} /> Upload a PDF</button>
+                <button className="button button-primary" onClick={() => setEditorPdf(null)}><Plus size={17} /> Upload a resource</button>
               )}
             </div>
           )}
@@ -302,15 +313,33 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
 
       {reader && (
         <div className="modal-backdrop reader-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setReader(null)}>
-          <section className="reader-modal" role="dialog" aria-modal="true" aria-label={`Reading ${reader.pdf.title}`}>
+          <section className="reader-modal" role="dialog" aria-modal="true" aria-label={`${reader.pdf.mediaType === "video" ? "Watching" : "Reading"} ${reader.pdf.title}`}>
             <header className="reader-header">
-              <div><FileText size={18} /><strong>{reader.pdf.title}</strong></div>
-              <button className="icon-button" onClick={() => setReader(null)} aria-label="Close PDF reader"><X size={20} /></button>
+              <div>
+                {reader.pdf.mediaType === "video" ? <Video size={18} /> : <FileText size={18} />}
+                <strong>{reader.pdf.title}</strong>
+              </div>
+              <button className="icon-button" onClick={() => setReader(null)} aria-label="Close resource viewer"><X size={20} /></button>
             </header>
             {reader.loading ? (
-              <div className="reader-loading">Preparing your PDF…</div>
+              <div className="reader-loading">
+                Preparing your {reader.pdf.mediaType === "video" ? "video" : "PDF"}…
+              </div>
             ) : (
-              <iframe src={reader.url} title={reader.pdf.title} className="pdf-frame" />
+              reader.pdf.mediaType === "video" ? (
+                <video
+                  className="pdf-frame video-frame"
+                  src={reader.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={reader.pdf.title}
+                >
+                  Your browser cannot play this video. <a href={reader.url}>Open the video</a>.
+                </video>
+              ) : (
+                <iframe src={reader.url} title={reader.pdf.title} className="pdf-frame" />
+              )
             )}
           </section>
         </div>

@@ -4,6 +4,11 @@ import Pdf from "../schemas/PdfSchema.js";
 import { getPdfStorage } from "../config/supabase.config.js";
 
 const SIGNED_URL_EXPIRY_SECONDS = 5 * 60;
+const FILE_EXTENSION_BY_MIME = {
+  "application/pdf": "pdf",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
 
 const normalizeClassName = (className) => className.trim().toLowerCase();
 
@@ -12,6 +17,7 @@ const publicPdf = (pdf) => ({
   title: pdf.title,
   description: pdf.description,
   className: pdf.className,
+  mediaType: pdf.mediaType || "pdf",
   fileName: pdf.fileName,
   fileSize: pdf.fileSize,
   uploadedBy: pdf.uploadedBy,
@@ -27,16 +33,16 @@ const storageFailure = (message, cause) => {
 };
 
 const uploadFile = async (file) => {
-  const storagePath = `${randomUUID()}.pdf`;
+  const storagePath = `${randomUUID()}.${FILE_EXTENSION_BY_MIME[file.mimetype] || "bin"}`;
 
   try {
     const { error } = await getPdfStorage().upload(storagePath, file.buffer, {
-      contentType: "application/pdf",
+      contentType: file.mimetype,
       upsert: false,
     });
     if (error) throw error;
   } catch (error) {
-    throw storageFailure("Unable to upload the PDF to Supabase Storage.", error);
+    throw storageFailure("Unable to upload the resource to Supabase Storage.", error);
   }
 
   return storagePath;
@@ -66,6 +72,7 @@ export const createPdf = async (details, file, uploadedBy) => {
     const pdf = await Pdf.create({
       ...details,
       className: normalizeClassName(details.className),
+      mediaType: details.mediaType || "pdf",
       storagePath,
       fileName: file.originalname.slice(0, 255),
       fileSize: file.size,
@@ -101,7 +108,7 @@ const addDownloadUrl = async (pdf) => {
       downloadUrlExpiresInSeconds: SIGNED_URL_EXPIRY_SECONDS,
     };
   } catch (error) {
-    throw storageFailure("Unable to create a temporary PDF download link.", error);
+    throw storageFailure("Unable to create a temporary resource link.", error);
   }
 };
 
@@ -135,6 +142,7 @@ export const updatePdf = async (id, changes, file) => {
 
   if (file) {
     pdf.storagePath = newStoragePath;
+    pdf.mediaType = changes.mediaType || "pdf";
     pdf.fileName = file.originalname.slice(0, 255);
     pdf.fileSize = file.size;
   }

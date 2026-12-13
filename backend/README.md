@@ -15,14 +15,14 @@ All routes are prefixed with `/api/auth`.
 
 Access tokens expire after one day and contain `name`, `emailId`, and `className` claims. Passwords are stored as bcrypt hashes; choose a password between 8 and 72 UTF-8 bytes.
 
-## PDF APIs
+## Learning resource APIs
 
 PDF routes are prefixed with `/api/pdfs` and require `Authorization: Bearer <access-token>`.
 
-- `POST /api/pdfs` — only `ashuboura016@gmail.com` may upload. Send `multipart/form-data` fields `title`, `description`, `className`, and `file` (PDF, max 20 MB).
-- `GET /api/pdfs` — list PDFs matching the signed-in user's signup class.
-- `GET /api/pdfs/:id` — get metadata and a five-minute signed download URL; PDFs from another class return `404`.
-- `PATCH /api/pdfs/:id` — uploader-only; update `title`, `description`, and/or `className`, optionally replacing `file`.
-- `DELETE /api/pdfs/:id` — uploader-only; removes the PDF from Supabase Storage and its MongoDB record.
+- `POST /api/pdfs` — only `ashuboura016@gmail.com` may upload. Send `multipart/form-data` fields `title`, `description`, `className`, `mediaType` (`pdf` or `video`), and `file`. PDF, MP4, and WebM files up to 50 MB are supported.
+- `GET /api/pdfs` — list learning resources matching the signed-in user's signup class.
+- `GET /api/pdfs/:id` — get metadata and a five-minute signed download URL; resources from another class return `404`.
+- `PATCH /api/pdfs/:id` — uploader-only; update `title`, `description`, and/or `className`, optionally replacing `file` and its `mediaType`.
+- `DELETE /api/pdfs/:id` — uploader-only; removes the resource from Supabase Storage and its MongoDB record.
 
 Class matching is case-insensitive. Set `PDF_UPLOAD_ADMIN_EMAIL` to change the default authorized upload email.
