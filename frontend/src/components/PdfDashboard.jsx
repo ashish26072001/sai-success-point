@@ -7,18 +7,19 @@ import {
   Download,
   FileText,
   GraduationCap,
-  Info,
   LogOut,
   Pencil,
   Plus,
   Search,
   ShieldCheck,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import { apiRequest } from "../api.js";
 import Brand from "./Brand.jsx";
 import PdfEditor from "./PdfEditor.jsx";
+import UserManagement from "./UserManagement.jsx";
 
 const displayClass = (value) => (/^class\s/i.test(value) ? value : `Class ${value}`);
 
@@ -36,6 +37,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
   const [notice, setNotice] = useState(null);
+  const [adminTab, setAdminTab] = useState("library");
 
   const loadPdfs = useCallback(async () => {
     setLoading(true);
@@ -171,10 +173,24 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
         </div>
 
         {isAdmin && (
-          <div className="dashboard-notice" role="note">
-            <Info size={17} />
-            <span>The current PDF list API returns resources for this account’s class only. Listing other classes requires a backend API change.</span>
-          </div>
+          <nav className="admin-tabs" aria-label="Admin dashboard">
+            <button
+              className={adminTab === "library" ? "admin-tab active" : "admin-tab"}
+              type="button"
+              onClick={() => setAdminTab("library")}
+              aria-current={adminTab === "library" ? "page" : undefined}
+            >
+              <BookOpen size={16} /> PDF library
+            </button>
+            <button
+              className={adminTab === "users" ? "admin-tab active" : "admin-tab"}
+              type="button"
+              onClick={() => setAdminTab("users")}
+              aria-current={adminTab === "users" ? "page" : undefined}
+            >
+              <Users size={16} /> Users
+            </button>
+          </nav>
         )}
 
         {notice && (
@@ -185,7 +201,7 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
           </div>
         )}
 
-        <section className="library-section">
+        {(!isAdmin || adminTab === "library") && <section className="library-section">
           <div className="library-heading">
             <div>
               <div className="eyebrow">{isAdmin ? "YOUR RESOURCES" : "PICK UP A NEW IDEA"}</div>
@@ -277,7 +293,11 @@ export default function PdfDashboard({ token, user, isAdmin, onLogout, onHome })
               )}
             </div>
           )}
-        </section>
+        </section>}
+
+        {isAdmin && adminTab === "users" && (
+          <UserManagement token={token} onLogout={onLogout} />
+        )}
 
         <section className="dashboard-bottom-note">
           <span className="bottom-note-icon"><GraduationCap size={20} /></span>

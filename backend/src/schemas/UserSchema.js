@@ -37,6 +37,9 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false,
     },
+    lastLoginAt: {
+      type: Date,
+    },
     passwordResetOtpHash: {
       type: String,
       select: false,

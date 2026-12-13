@@ -84,7 +84,47 @@ export const authenticate = async ({ emailId, password }) => {
   const user = await User.findOne({ emailId: normalizeEmail(emailId) }).select("+password");
   if (!user || !(await comparePassword(password, user.password))) return null;
 
+  user.lastLoginAt = new Date();
   return createTokenResponse(user);
+};
+
+export const listUsers = async ({ page, pageSize }) => {
+  const [users, totalUsers] = await Promise.all([
+    User.aggregate([
+      {
+        $addFields: {
+          lastActivityAt: { $ifNull: ["$lastLoginAt", "$createdAt"] },
+        },
+      },
+      { $sort: { lastActivityAt: -1, _id: -1 } },
+      { $skip: (page - 1) * pageSize },
+      { $limit: pageSize },
+      {
+        $project: {
+          name: 1,
+          emailId: 1,
+          className: 1,
+          createdAt: 1,
+          lastLoginAt: 1,
+          lastActivityAt: 1,
+        },
+      },
+    ]),
+    User.countDocuments(),
+  ]);
+
+  return {
+    users: users.map((user) => ({
+      id: user._id.toString(),
+      name: user.name,
+      emailId: user.emailId,
+      className: user.className,
+      createdAt: user.createdAt,
+      lastLoginAt: user.lastLoginAt,
+      lastActivityAt: user.lastActivityAt,
+    })),
+    totalUsers,
+  };
 };
 
 export const sendPasswordReset = async (emailId) => {

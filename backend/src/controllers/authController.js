@@ -1,6 +1,7 @@
 import {
   authenticate,
   createAccount,
+  listUsers as getUsers,
   sendPasswordReset,
   updatePassword,
 } from "../models/User.js";
@@ -68,6 +69,31 @@ export const signin = async (req, res) => {
   return res.status(200).json({
     message: "Signed in successfully.",
     ...account,
+  });
+};
+
+export const listUsers = async (req, res) => {
+  const page = Number(req.query.page ?? 1);
+  const pageSize = Number(req.query.pageSize ?? 10);
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(pageSize) ||
+    pageSize < 1 ||
+    pageSize > 100
+  ) {
+    return res.status(400).json({
+      message: "page must be a positive integer and pageSize must be between 1 and 100.",
+    });
+  }
+
+  const { users, totalUsers } = await getUsers({ page, pageSize });
+  return res.status(200).json({
+    users,
+    totalUsers,
+    page,
+    pageSize,
+    totalPages: Math.ceil(totalUsers / pageSize),
   });
 };
 
