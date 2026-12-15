@@ -2,6 +2,22 @@
 
 Use Node.js 20.19 or newer. Install dependencies with `npm install`, copy `.env.example` to `.env` in the project root, and set `MONGODB_URI`, distinct `JWT_SECRET` and `JWT_RESET_SECRET` values (at least 32 characters each), SMTP settings, and the Supabase settings. `JWT_RESET_SECRET` is used to hash reset OTPs. Create a **private** Supabase Storage bucket matching `SUPABASE_PDF_BUCKET`; keep the service-role key only in the backend `.env`. From the project root, start the API in nodemon watch mode with `npm run dev` (or without watch using `npm start`); it listens on port 7000 unless `PORT` is set.
 
+## Docker
+
+Build the backend image from the repository root so Docker can access the root-level `package.json` and `package-lock.json`:
+
+```sh
+docker build -f backend/Dockerfile -t sai-success-point-backend .
+```
+
+Run it with the required configuration supplied as environment variables (or with your deployment platform's secret manager). Do not copy the project `.env` file into the image:
+
+```sh
+docker run --rm -p 7000:7000 --env-file .env sai-success-point-backend
+```
+
+The container listens on port 7000 by default; set `PORT` if you need a different port.
+
 MongoDB connection settings are isolated in `src/config/db.config.js`. The user model and schema are in `src/schemas/UserSchema.js`, JWT helpers are in `src/utils/jwt.js`, and `src/models/User.js` exports functions for database/authentication operations; the controller validates request bodies and calls those functions. The database stores the latest raw access token and a hash of the password-reset OTP.
 
 Authentication routes are prefixed with `/api/auth`.
