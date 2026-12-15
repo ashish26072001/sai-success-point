@@ -9,7 +9,7 @@ export default function Brand({ light = false, compact = false }) {
       {!compact && (
         <span className="brand-copy">
           <strong>Sai Success Point</strong>
-          <small>Mathematics, made meaningful</small>
+          <small>Praveen Batra · Mathematics Educator</small>
         </span>
       )}
     </a>
