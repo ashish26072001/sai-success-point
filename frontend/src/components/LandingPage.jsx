@@ -178,7 +178,7 @@ export default function LandingPage({ onSignIn, onSignUp, user, onDashboard }) {
           <div className="footer-contact">
             <div className="eyebrow">COME SAY HELLO</div>
             <a href="tel:9810518184"><Phone size={16} /> 98105 18184</a>
-            <p><MapPin size={16} /><span>Hno 169, Second Floor, Back Side,<br />Ashoka Enclave 1, Sector 34,<br />Faridabad, Haryana 121003</span></p>
+            <p><MapPin size={16} /><span>Hno 169, Second Floor, Rear Side,<br />Ashoka Enclave 1, Sector 34,<br />Faridabad, Haryana 121003</span></p>
           </div>
           <div className="footer-cta">
             <span>Ready for a new perspective?</span>
